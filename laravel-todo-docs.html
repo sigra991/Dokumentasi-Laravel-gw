@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laravel Todo App — Dokumentasi Belajar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red:    #e3342f;
+    --bg:     #f6f7fb;
+    --white:  #ffffff;
+    --border: #e5e7eb;
+    --text:   #1a1a2e;
+    --muted:  #6b7280;
+    --accent: #4f46e5;
+    --accent-light: #eef2ff;
+    --green:  #059669;
+    --green-light: #d1fae5;
+    --amber:  #d97706;
+    --amber-light: #fef3c7;
+    --blue:   #2563eb;
+    --blue-light: #dbeafe;
+    --sidebar-w: 260px;
+    --header-h: 56px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: var(--header-h);
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 24px;
+    gap: 16px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 600; font-size: 16px; color: var(--text);
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .header-meta {
+    margin-left: auto; display: flex; gap: 8px; align-items: center;
+  }
+  .badge {
+    font-size: 11px; font-weight: 500; padding: 3px 10px;
+    border-radius: 99px; letter-spacing: .02em;
+  }
+  .badge-purple { background: #ede9fe; color: #6d28d9; }
+  .badge-green  { background: var(--green-light); color: var(--green); }
+  .badge-blue   { background: var(--blue-light); color: var(--blue); }
+
+  /* ─── LAYOUT ─── */
+  .layout {
+    display: flex;
+    padding-top: var(--header-h);
+    min-height: 100vh;
+  }
+
+  /* ─── SIDEBAR ─── */
+  aside {
+    width: var(--sidebar-w);
+    position: fixed; top: var(--header-h); bottom: 0; left: 0;
+    overflow-y: auto; overflow-x: hidden;
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    padding: 20px 0 40px;
+  }
+  aside::-webkit-scrollbar { width: 4px; }
+  aside::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .sidebar-section { padding: 0 16px; margin-bottom: 4px; }
+  .sidebar-label {
+    font-size: 10px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .08em;
+    padding: 12px 8px 6px;
+  }
+  .sidebar-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 8px; border-radius: 7px;
+    text-decoration: none; color: var(--muted);
+    font-size: 13px; font-weight: 400;
+    transition: all .15s; cursor: pointer;
+  }
+  .sidebar-link:hover { background: var(--bg); color: var(--text); }
+  .sidebar-link.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+  .sidebar-link .step-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--border); color: var(--muted);
+    font-size: 10px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .sidebar-link.active .step-num {
+    background: var(--accent); color: white;
+  }
+  .sidebar-progress {
+    padding: 0 24px; margin-bottom: 16px;
+  }
+  .progress-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .progress-bar { height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width .3s; }
+
+  /* ─── MAIN CONTENT ─── */
+  main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 40px 48px 80px;
+    max-width: calc(860px + var(--sidebar-w));
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    border-radius: 16px; padding: 36px 40px; margin-bottom: 40px; color: white;
+  }
+  .hero h1 { font-size: 26px; font-weight: 600; margin-bottom: 10px; }
+  .hero p  { opacity: .85; font-size: 15px; line-height: 1.6; margin-bottom: 20px; }
+  .hero-features {
+    display: flex; flex-wrap: wrap; gap: 10px;
+  }
+  .hero-feature {
+    background: rgba(255,255,255,.15); border-radius: 8px;
+    padding: 6px 14px; font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .stack-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .stack-badge {
+    background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.3);
+    border-radius: 6px; padding: 4px 12px; font-size: 12px; font-weight: 500;
+  }
+
+  /* ─── SECTION ─── */
+  .doc-section {
+    margin-bottom: 56px; scroll-margin-top: calc(var(--header-h) + 24px);
+  }
+  .section-header {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
+  }
+  .section-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .icon-blue   { background: var(--blue-light); }
+  .icon-green  { background: var(--green-light); }
+  .icon-purple { background: #ede9fe; }
+  .icon-amber  { background: var(--amber-light); }
+  .icon-red    { background: #fee2e2; }
+
+  .step-pill {
+    font-size: 10px; font-weight: 700; padding: 3px 10px;
+    border-radius: 99px; letter-spacing: .05em;
+    background: var(--accent-light); color: var(--accent);
+  }
+  .section-title { font-size: 20px; font-weight: 600; color: var(--text); }
+  .section-sub   { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* ─── TYPOGRAPHY ─── */
+  p { margin-bottom: 14px; color: #374151; }
+  p:last-child { margin-bottom: 0; }
+
+  h3 {
+    font-size: 15px; font-weight: 600; color: var(--text);
+    margin: 24px 0 10px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  strong { font-weight: 600; color: var(--text); }
+
+  ol, ul { padding-left: 22px; margin-bottom: 14px; }
+  li { margin-bottom: 6px; color: #374151; }
+
+  code:not(.hljs *) {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    background: #f1f3f5; color: #c92a2a;
+    padding: 2px 6px; border-radius: 4px;
+    border: 1px solid #e5e7eb;
+  }
+
+  /* ─── CODE BLOCKS ─── */
+  .code-wrap {
+    position: relative; margin: 14px 0;
+    border-radius: 10px; overflow: hidden;
+    border: 1px solid #2d2d3a;
+  }
+  .code-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px; background: #1e1e2e;
+    border-bottom: 1px solid #2d2d3a;
+  }
+  .code-lang {
+    font-size: 11px; font-weight: 600; color: #a78bfa;
+    text-transform: uppercase; letter-spacing: .06em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .copy-btn {
+    font-size: 11px; font-weight: 500; color: #9ca3af;
+    background: transparent; border: 1px solid #3d3d4e;
+    border-radius: 5px; padding: 3px 10px; cursor: pointer;
+    transition: all .15s; font-family: inherit;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .copy-btn:hover { background: #2d2d3a; color: #e5e7eb; }
+  .copy-btn.copied { color: #34d399; border-color: #34d399; }
+
+  pre {
+    margin: 0 !important;
+    border-radius: 0 !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 13px !important;
+    line-height: 1.65 !important;
+    padding: 16px !important;
+    background: #1a1b26 !important;
+    overflow-x: auto;
+  }
+  pre code { font-size: inherit !important; }
+
+  /* ─── CALLOUT BOXES ─── */
+  .callout {
+    border-radius: 10px; padding: 14px 18px;
+    margin: 16px 0; display: flex; gap: 12px; align-items: flex-start;
+  }
+  .callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .callout-body { font-size: 14px; line-height: 1.6; }
+  .callout-title { font-weight: 600; margin-bottom: 4px; }
+
+  .callout-info    { background: var(--blue-light);   border-left: 3px solid var(--blue); }
+  .callout-success { background: var(--green-light);  border-left: 3px solid var(--green); }
+  .callout-warn    { background: var(--amber-light);  border-left: 3px solid var(--amber); }
+  .callout-tip     { background: var(--accent-light); border-left: 3px solid var(--accent); }
+
+  .callout-info    .callout-title { color: var(--blue); }
+  .callout-success .callout-title { color: var(--green); }
+  .callout-warn    .callout-title { color: var(--amber); }
+  .callout-tip     .callout-title { color: var(--accent); }
+
+  /* ─── FILE PATH ─── */
+  .filepath {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #1e1e2e; color: #a78bfa;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; padding: 5px 12px; border-radius: 6px;
+    margin: 8px 0; border: 1px solid #2d2d3a;
+  }
+  .filepath-icon { opacity: .6; }
+
+  /* ─── RESULT BOX ─── */
+  .result-box {
+    background: var(--green-light); border: 1px solid #6ee7b7;
+    border-radius: 8px; padding: 12px 16px;
+    font-size: 14px; color: var(--green); font-weight: 500;
+    margin-top: 16px; display: flex; align-items: center; gap: 8px;
+  }
+
+  /* ─── CHECKLIST ─── */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 8px 12px; border-radius: 8px; margin-bottom: 4px;
+    background: var(--white); border: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .check-icon { font-size: 16px; flex-shrink: 0; }
+
+  /* ─── FLOW DIAGRAM ─── */
+  .flow {
+    display: flex; align-items: center; flex-wrap: wrap;
+    gap: 0; margin: 16px 0;
+  }
+  .flow-step {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 18px;
+    font-size: 13px; font-weight: 500;
+    text-align: center; min-width: 110px;
+  }
+  .flow-step .step-n { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+  .flow-arrow { color: var(--accent); font-size: 20px; padding: 0 6px; }
+
+  /* ─── REFERENCE TABLE ─── */
+  .ref-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  .ref-table th {
+    text-align: left; font-size: 12px; font-weight: 600;
+    color: var(--muted); padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+  .ref-table td {
+    padding: 9px 14px; border-bottom: 1px solid var(--border);
+    font-size: 13.5px; vertical-align: top;
+  }
+  .ref-table tr:last-child td { border-bottom: none; }
+  .ref-table tr:hover td { background: var(--bg); }
+  .ref-table code { font-size: 12px; }
+  .ref-comment { color: var(--muted); font-size: 12.5px; }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    border: none; border-top: 1px solid var(--border);
+    margin: 40px 0;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    aside { display: none; }
+    main  { margin-left: 0; padding: 24px 20px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a class="logo" href="#">
+    <div class="logo-icon">🌿</div>
+    Laravel Todo App
+  </a>
+  <div class="header-meta">
+    <span class="badge badge-purple">Laravel 11</span>
+    <span class="badge badge-green">MySQL</span>
+    <span class="badge badge-blue">Bootstrap 5</span>
+  </div>
+</header>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside>
+  <div class="sidebar-progress">
+    <div class="progress-label">
+      <span>Progress</span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Persiapan</div>
+    <a class="sidebar-link active" onclick="scrollTo('s0')">
+      <span class="step-num">★</span> Pendahuluan
+    </a>
+    <a class="sidebar-link" onclick="scrollTo('s0b')">
+      <span class="step-num">0</span> Syarat & Tools
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Setup Project</div>
+    <a class="sidebar-link" onclick="scrollTo('s1')">
+      <span class="step-num">1</span> Buat Project
+    </a>
+    <a class="sidebar-link" onclick="scrollTo('s2')">
+      <span class="step-num">2</span> Setup Database
+    </a>
+    <a class="sidebar-link" onclick="scrollTo('s3')">
+      <span class="step-num">3</span> Install Auth
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Bangun Fitur</div>
+    <a class="sidebar-link" onclick="scrollTo('s4')">
+      <span class="step-num">4</span> Migration
+    </a>
+    <a class="sidebar-link" onclick="scrollTo('s5')">
+      <span class="step-num">5</span> Model
+    </a>
+    <a class="sidebar-link" onclick="scrollTo('s6')">
+      <span class="step-num">6</span> Controller
+    </a>
+    <a class="sidebar-link" onclick="scrollTo('s7')">
+      <span class="step-num">7</span> Route
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Tampilan (View)</div>
+    <a class="sidebar-link" onclick="scrollTo('s8')">
+      <span class="step-num">8</span> Layout Utama
+    </a>
+    <a class="sidebar-link" onclick="scrollTo('s9')">
+      <span class="step-num">9</span> Halaman List
+    </a>
+    <a class="sidebar-link" onclick="scrollTo('s10')">
+      <span class="step-num">10</span> Form Tambah
+    </a>
+    <a class="sidebar-link" onclick="scrollTo('s11')">
+      <span class="step-num">11</span> Form Edit
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Finalisasi</div>
+    <a class="sidebar-link" onclick="scrollTo('s12')">
+      <span class="step-num">12</span> Test Aplikasi
+    </a>
+    <a class="sidebar-link" onclick="scrollTo('s13')">
+      <span class="step-num">13</span> Seeder
+    </a>
+    <a class="sidebar-link" onclick="scrollTo('sref')">
+      <span class="step-num">📖</span> Referensi Cepat
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main>
+
+  <!-- HERO -->
+  <div class="hero" id="s0">
+    <h1>🌿 Membangun Todo App dengan Laravel</h1>
+    <p>Tutorial lengkap dari nol sampai jadi — cocok buat kamu yang baru mulai belajar Laravel dan sudah familiar dengan Express.js.</p>
+    <div class="hero-features">
+      <div class="hero-feature">✅ CRUD Lengkap</div>
+      <div class="hero-feature">🔐 Auth (Login/Register)</div>
+      <div class="hero-feature">✔️ Validasi Form</div>
+      <div class="hero-feature">📦 Seeder & Data Dummy</div>
+    </div>
+    <div class="stack-badges">
+      <span class="stack-badge">Laravel 11</span>
+      <span class="stack-badge">MySQL</span>
+      <span class="stack-badge">Bootstrap 5</span>
+      <span class="stack-badge">Laravel Breeze</span>
+      <span class="stack-badge">Blade Template</span>
+    </div>
+  </div>
+
+  <!-- URUTAN KERJA -->
+  <div class="callout callout-tip" style="margin-bottom: 40px;">
+    <div class="callout-icon">💡</div>
+    <div class="callout-body">
+      <div class="callout-title">Urutan kerja Laravel — selalu sama setiap fitur baru</div>
+      <div class="flow" style="margin-top: 10px; gap: 4px;">
+        <div class="flow-step"><div class="step-n">Step 1</div>Migration</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="step-n">Step 2</div>Model</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="step-n">Step 3</div>Controller</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="step-n">Step 4</div>Route</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="step-n">Step 5</div>View</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SYARAT -->
+  <div class="doc-section" id="s0b">
+    <div class="section-header">
+      <div class="section-icon icon-blue">⚙️</div>
+      <div>
+        <div class="section-title">Syarat Sebelum Mulai</div>
+        <div class="section-sub">Pastikan semua tools sudah terinstall</div>
+      </div>
+    </div>
+    <p>Jalankan perintah berikut di terminal untuk memastikan semua sudah siap:</p>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-bash">php --version       # minimal PHP 8.1
+composer --version  # Composer 2.x
+node --version      # Node.js 18+
+npm --version</code></pre>
+    </div>
+    <div class="callout callout-warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <div class="callout-title">Pastikan MySQL sudah berjalan</div>
+        Bisa pakai XAMPP, Laragon, atau Herd. Cek di panel XAMPP bahwa Apache dan MySQL statusnya <strong>Running</strong>.
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- LANGKAH 1 -->
+  <div class="doc-section" id="s1">
+    <div class="section-header">
+      <div class="section-icon icon-blue">🚀</div>
+      <div>
+        <span class="step-pill">Langkah 1</span>
+        <div class="section-title">Buat Project Laravel</div>
+        <div class="section-sub">Install project baru dan jalankan server lokal</div>
+      </div>
+    </div>
+
+    <p>Buka terminal, masuk ke folder kerja kamu (misal <code>D:\projects</code> atau <code>~/code</code>), lalu jalankan:</p>
+
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-bash">composer create-project laravel/laravel todo-app</code></pre>
+    </div>
+
+    <p>Tunggu beberapa menit sampai proses selesai. Lalu masuk ke folder project dan jalankan server:</p>
+
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-bash">cd todo-app
+php artisan serve</code></pre>
+    </div>
+
+    <div class="result-box">✅ Buka <strong>http://localhost:8000</strong> — muncul halaman Laravel = berhasil!</div>
+
+    <h3>Struktur Folder yang Penting</h3>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">struktur</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code>todo-app/
+├── app/
+│   ├── Http/
+│   │   └── Controllers/     ← logic aplikasi (controller)
+│   └── Models/              ← representasi tabel database
+├── database/
+│   └── migrations/          ← definisi skema tabel
+├── resources/
+│   └── views/               ← file HTML template (Blade)
+├── routes/
+│   └── web.php              ← daftar URL / route
+└── .env                     ← konfigurasi (database, app key, dll)</code></pre>
+    </div>
+  </div>
+
+  <!-- LANGKAH 2 -->
+  <div class="doc-section" id="s2">
+    <div class="section-header">
+      <div class="section-icon icon-green">🗄️</div>
+      <div>
+        <span class="step-pill">Langkah 2</span>
+        <div class="section-title">Setup Database</div>
+        <div class="section-sub">Buat database MySQL dan hubungkan ke Laravel</div>
+      </div>
+    </div>
+
+    <h3>2a. Buat Database di MySQL</h3>
+    <p>Buka phpMyAdmin atau terminal MySQL, buat database baru:</p>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">sql</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-sql">CREATE DATABASE todo_app;</code></pre>
+    </div>
+
+    <h3>2b. Hubungkan Laravel ke Database</h3>
+    <p>Buka file <code>.env</code> di root project, edit bagian database:</p>
+    <div class="filepath"><span class="filepath-icon">📄</span> .env</div>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">env</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code>DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=todo_app
+DB_USERNAME=root
+DB_PASSWORD=          ← kosongkan jika pakai XAMPP default</code></pre>
+    </div>
+
+    <h3>2c. Test Koneksi</h3>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-bash">php artisan migrate</code></pre>
+    </div>
+    <div class="result-box">✅ Muncul "Migration table created successfully" = koneksi database berhasil!</div>
+  </div>
+
+  <!-- LANGKAH 3 -->
+  <div class="doc-section" id="s3">
+    <div class="section-header">
+      <div class="section-icon icon-purple">🔐</div>
+      <div>
+        <span class="step-pill">Langkah 3</span>
+        <div class="section-title">Install Auth — Laravel Breeze</div>
+        <div class="section-sub">Login, register, logout langsung jadi dalam hitungan menit</div>
+      </div>
+    </div>
+
+    <p>Laravel Breeze menyediakan sistem autentikasi lengkap secara instan. Kita pasang di awal agar lebih rapi.</p>
+
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-bash">composer require laravel/breeze --dev
+php artisan breeze:install blade
+npm install
+npm run dev</code></pre>
+    </div>
+
+    <div class="callout callout-info">
+      <div class="callout-icon">ℹ️</div>
+      <div class="callout-body">
+        <div class="callout-title">Buka terminal baru</div>
+        Biarkan <code>npm run dev</code> tetap berjalan di terminal pertama. Buka terminal baru, lalu jalankan migration lagi:
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-bash">php artisan migrate</code></pre>
+    </div>
+
+    <div class="result-box">✅ Buka http://localhost:8000 → pojok kanan atas sudah ada tombol Login & Register!</div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- LANGKAH 4 -->
+  <div class="doc-section" id="s4">
+    <div class="section-header">
+      <div class="section-icon icon-green">📋</div>
+      <div>
+        <span class="step-pill">Langkah 4</span>
+        <div class="section-title">Buat Migration</div>
+        <div class="section-sub">Definisi struktur tabel todos di database</div>
+      </div>
+    </div>
+
+    <p>Migration di Laravel = <code>schema.prisma</code> kalau kamu pakai Prisma. Bedanya, migration di sini ditulis dalam PHP.</p>
+
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-bash"># Buat model + migration sekaligus (paling efisien)
+php artisan make:model Todo -m</code></pre>
+    </div>
+
+    <p>Dua file baru terbentuk:</p>
+    <div class="filepath"><span class="filepath-icon">📄</span> app/Models/Todo.php</div>
+    <div class="filepath"><span class="filepath-icon">📄</span> database/migrations/xxxx_xx_xx_create_todos_table.php</div>
+
+    <p>Buka file migration (yang ada timestamp di depannya), edit fungsi <code>up()</code>:</p>
+
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">php</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-php">public function up(): void
+{
+    Schema::create('todos', function (Blueprint $table) {
+        $table->id();                             // id auto increment (PRIMARY KEY)
+        $table->foreignId('user_id')              // foreign key ke tabel users
+              ->constrained()
+              ->onDelete('cascade');              // kalau user dihapus, todo ikut terhapus
+        $table->string('title');                  // judul todo (VARCHAR)
+        $table->text('description')->nullable();  // deskripsi, boleh kosong
+        $table->boolean('is_done')->default(false); // status selesai/belum
+        $table->timestamps();                     // created_at dan updated_at otomatis
+    });
+}</code></pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-bash">php artisan migrate</code></pre>
+    </div>
+
+    <div class="result-box">✅ Cek di phpMyAdmin → tabel todos sudah terbentuk dengan semua kolomnya!</div>
+
+    <div class="callout callout-warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <div class="callout-title">Jangan edit migration yang sudah dijalankan</div>
+        Kalau mau tambah/ubah kolom, buat migration baru: <code>php artisan make:migration add_kolom_to_todos_table</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- LANGKAH 5 -->
+  <div class="doc-section" id="s5">
+    <div class="section-header">
+      <div class="section-icon icon-green">📦</div>
+      <div>
+        <span class="step-pill">Langkah 5</span>
+        <div class="section-title">Setup Model</div>
+        <div class="section-sub">Hubungkan class PHP ke tabel database dan definisi relasi</div>
+      </div>
+    </div>
+
+    <div class="filepath"><span class="filepath-icon">📄</span> app/Models/Todo.php</div>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">php</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-php">&lt;?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Todo extends Model
+{
+    // Kolom yang boleh diisi via create() atau update()
+    // WAJIB ADA — tanpa ini Laravel error "mass assignment"
+    protected $fillable = [
+        'user_id',
+        'title',
+        'description',
+        'is_done',
+    ];
+
+    // Relasi: Todo ini dimiliki oleh satu User
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+}</code></pre>
+    </div>
+
+    <p>Sekarang buka <code>app/Models/User.php</code> (model bawaan Laravel), tambahkan relasi baliknya:</p>
+
+    <div class="filepath"><span class="filepath-icon">📄</span> app/Models/User.php — tambahkan method ini</div>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">php</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-php">// Satu User punya banyak Todo
+public function todos()
+{
+    return $this->hasMany(Todo::class);
+}</code></pre>
+    </div>
+  </div>
+
+  <!-- LANGKAH 6 -->
+  <div class="doc-section" id="s6">
+    <div class="section-header">
+      <div class="section-icon icon-amber">⚙️</div>
+      <div>
+        <span class="step-pill">Langkah 6</span>
+        <div class="section-title">Buat Controller</div>
+        <div class="section-sub">Tulis semua logic — ambil data, validasi, simpan, hapus</div>
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-bash"># --resource = langsung dapat 7 method sekaligus
+php artisan make:controller TodoController --resource</code></pre>
+    </div>
+
+    <div class="filepath"><span class="filepath-icon">📄</span> app/Http/Controllers/TodoController.php</div>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">php</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-php">&lt;?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Todo;
+use Illuminate\Http\Request;
+
+class TodoController extends Controller
+{
+    // GET /todos — tampilkan semua todo milik user yang login
+    public function index()
+    {
+        $todos = auth()->user()->todos()
+                       ->orderBy('created_at', 'desc')
+                       ->get();
+
+        return view('todos.index', compact('todos'));
+    }
+
+    // GET /todos/create — form tambah todo
+    public function create()
+    {
+        return view('todos.create');
+    }
+
+    // POST /todos — simpan todo baru ke database
+    public function store(Request $request)
+    {
+        $request->validate([
+            'title'       => 'required|min:3|max:255',
+            'description' => 'nullable|max:1000',
+        ]);
+
+        Todo::create([
+            'user_id'     => auth()->id(),
+            'title'       => $request->title,
+            'description' => $request->description,
+        ]);
+
+        return redirect()->route('todos.index')
+                         ->with('success', 'Todo berhasil ditambahkan!');
+    }
+
+    // GET /todos/{id}/edit — form edit todo
+    public function edit($id)
+    {
+        $todo = Todo::findOrFail($id);  // auto 404 kalau tidak ditemukan
+
+        // Hanya pemilik yang bisa edit
+        if ($todo->user_id !== auth()->id()) {
+            abort(403, 'Akses ditolak.');
+        }
+
+        return view('todos.edit', compact('todo'));
+    }
+
+    // PUT /todos/{id} — update todo di database
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'title'       => 'required|min:3|max:255',
+            'description' => 'nullable|max:1000',
+        ]);
+
+        $todo = Todo::findOrFail($id);
+
+        if ($todo->user_id !== auth()->id()) {
+            abort(403, 'Akses ditolak.');
+        }
+
+        $todo->update([
+            'title'       => $request->title,
+            'description' => $request->description,
+            'is_done'     => $request->has('is_done'), // checkbox
+        ]);
+
+        return redirect()->route('todos.index')
+                         ->with('success', 'Todo berhasil diupdate!');
+    }
+
+    // DELETE /todos/{id} — hapus todo
+    public function destroy($id)
+    {
+        $todo = Todo::findOrFail($id);
+
+        if ($todo->user_id !== auth()->id()) {
+            abort(403, 'Akses ditolak.');
+        }
+
+        $todo->delete();
+
+        return redirect()->route('todos.index')
+                         ->with('success', 'Todo berhasil dihapus!');
+    }
+}</code></pre>
+    </div>
+  </div>
+
+  <!-- LANGKAH 7 -->
+  <div class="doc-section" id="s7">
+    <div class="section-header">
+      <div class="section-icon icon-blue">🛣️</div>
+      <div>
+        <span class="step-pill">Langkah 7</span>
+        <div class="section-title">Definisi Route</div>
+        <div class="section-sub">Satu baris <code>Route::resource()</code> = 7 route sekaligus</div>
+      </div>
+    </div>
+
+    <p>Buka <code>routes/web.php</code>, hapus semua isinya dan ganti dengan ini:</p>
+
+    <div class="filepath"><span class="filepath-icon">📄</span> routes/web.php</div>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">php</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-php">&lt;?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\TodoController;
+
+// Halaman utama redirect ke todos
+Route::get('/', function () {
+    return redirect()->route('todos.index');
+});
+
+// Semua route CRUD todos — hanya bisa diakses kalau sudah login
+Route::middleware('auth')->group(function () {
+    Route::resource('todos', TodoController::class);
+});
+
+// Route auth bawaan Breeze (login, register, logout, dll)
+require __DIR__.'/auth.php';</code></pre>
+    </div>
+
+    <p>Cek route yang sudah terdaftar:</p>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-bash">php artisan route:list</code></pre>
+    </div>
+
+    <div class="callout callout-tip">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <div class="callout-title">Route::resource() menghasilkan 7 route otomatis</div>
+        GET /todos → index | GET /todos/create → create | POST /todos → store | GET /todos/{id} → show | GET /todos/{id}/edit → edit | PUT /todos/{id} → update | DELETE /todos/{id} → destroy
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- LANGKAH 8 -->
+  <div class="doc-section" id="s8">
+    <div class="section-header">
+      <div class="section-icon icon-purple">🎨</div>
+      <div>
+        <span class="step-pill">Langkah 8</span>
+        <div class="section-title">Buat Layout Utama (Blade)</div>
+        <div class="section-sub">Template HTML yang dipakai semua halaman — navbar, flash message, dll</div>
+      </div>
+    </div>
+
+    <p>Buat file baru:</p>
+    <div class="filepath"><span class="filepath-icon">📄</span> resources/views/layouts/app.blade.php</div>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">html</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="id"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;@yield('title', 'Todo App')&lt;/title&gt;
+    &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"&gt;
+    &lt;style&gt;
+        body { background-color: #f8f9fa; }
+        .card { border: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;!-- Navbar --&gt;
+&lt;nav class="navbar navbar-dark bg-dark px-4"&gt;
+    &lt;a class="navbar-brand fw-semibold" href="{{ route('todos.index') }}"&gt;📝 Todo App&lt;/a&gt;
+    &lt;div class="ms-auto d-flex align-items-center gap-3"&gt;
+        @auth
+            &lt;span class="text-white-50 small"&gt;{{ auth()-&gt;user()-&gt;name }}&lt;/span&gt;
+            &lt;form action="{{ route('logout') }}" method="POST" class="m-0"&gt;
+                @csrf
+                &lt;button class="btn btn-sm btn-outline-light"&gt;Logout&lt;/button&gt;
+            &lt;/form&gt;
+        @endauth
+    &lt;/div&gt;
+&lt;/nav&gt;
+
+&lt;!-- Konten Utama --&gt;
+&lt;div class="container py-4" style="max-width: 720px;"&gt;
+
+    {{-- Flash message sukses --}}
+    @if(session('success'))
+        &lt;div class="alert alert-success alert-dismissible fade show"&gt;
+            {{ session('success') }}
+            &lt;button type="button" class="btn-close" data-bs-dismiss="alert"&gt;&lt;/button&gt;
+        &lt;/div&gt;
+    @endif
+
+    @yield('content')
+&lt;/div&gt;
+
+&lt;script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    </div>
+  </div>
+
+  <!-- LANGKAH 9 -->
+  <div class="doc-section" id="s9">
+    <div class="section-header">
+      <div class="section-icon icon-blue">📋</div>
+      <div>
+        <span class="step-pill">Langkah 9</span>
+        <div class="section-title">View: Halaman List Todo</div>
+        <div class="section-sub">Tampilkan semua todo dengan status, tombol edit, dan hapus</div>
+      </div>
+    </div>
+
+    <div class="filepath"><span class="filepath-icon">📄</span> resources/views/todos/index.blade.php</div>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">blade</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-html">@extends('layouts.app')
+@section('title', 'Daftar Todo')
+@section('content')
+
+&lt;div class="d-flex justify-content-between align-items-center mb-4"&gt;
+    &lt;h4 class="mb-0"&gt;Daftar Todo&lt;/h4&gt;
+    &lt;a href="{{ route('todos.create') }}" class="btn btn-primary btn-sm"&gt;+ Tambah&lt;/a&gt;
+&lt;/div&gt;
+
+@forelse($todos as $todo)
+&lt;div class="card mb-2"&gt;
+    &lt;div class="card-body d-flex align-items-center gap-3 py-3"&gt;
+        &lt;span class="badge {{ $todo-&gt;is_done ? 'bg-success' : 'bg-warning text-dark' }}"
+              style="min-width:72px; text-align:center"&gt;
+            {{ $todo-&gt;is_done ? '✅ Selesai' : '⏳ Pending' }}
+        &lt;/span&gt;
+
+        &lt;div class="flex-grow-1"&gt;
+            &lt;div class="{{ $todo-&gt;is_done ? 'text-decoration-line-through text-muted' : '' }} fw-medium"&gt;
+                {{ $todo-&gt;title }}
+            &lt;/div&gt;
+            @if($todo-&gt;description)
+                &lt;div class="text-muted small mt-1"&gt;{{ $todo-&gt;description }}&lt;/div&gt;
+            @endif
+        &lt;/div&gt;
+
+        &lt;div class="d-flex gap-2"&gt;
+            &lt;a href="{{ route('todos.edit', $todo-&gt;id) }}" class="btn btn-sm btn-outline-secondary"&gt;Edit&lt;/a&gt;
+            &lt;form action="{{ route('todos.destroy', $todo-&gt;id) }}" method="POST"
+                  onsubmit="return confirm('Yakin mau hapus?')"&gt;
+                @csrf
+                @method('DELETE')
+                &lt;button class="btn btn-sm btn-outline-danger"&gt;Hapus&lt;/button&gt;
+            &lt;/form&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+@empty
+    &lt;div class="card"&gt;
+        &lt;div class="card-body text-center text-muted py-5"&gt;
+            &lt;p class="mb-3"&gt;Belum ada todo. Yuk tambahkan!&lt;/p&gt;
+            &lt;a href="{{ route('todos.create') }}" class="btn btn-primary btn-sm"&gt;+ Tambah Todo&lt;/a&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+@endforelse
+
+@if($todos-&gt;isNotEmpty())
+&lt;div class="text-muted small mt-3 text-end"&gt;
+    Total: {{ $todos-&gt;count() }} ·
+    Selesai: {{ $todos-&gt;where('is_done', true)-&gt;count() }} ·
+    Pending: {{ $todos-&gt;where('is_done', false)-&gt;count() }}
+&lt;/div&gt;
+@endif
+
+@endsection</code></pre>
+    </div>
+  </div>
+
+  <!-- LANGKAH 10 -->
+  <div class="doc-section" id="s10">
+    <div class="section-header">
+      <div class="section-icon icon-green">➕</div>
+      <div>
+        <span class="step-pill">Langkah 10</span>
+        <div class="section-title">View: Form Tambah Todo</div>
+        <div class="section-sub">Form dengan validasi dan old input helper</div>
+      </div>
+    </div>
+
+    <div class="filepath"><span class="filepath-icon">📄</span> resources/views/todos/create.blade.php</div>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">blade</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-html">@extends('layouts.app')
+@section('title', 'Tambah Todo')
+@section('content')
+
+&lt;div class="card"&gt;
+    &lt;div class="card-body p-4"&gt;
+        &lt;div class="d-flex align-items-center gap-2 mb-4"&gt;
+            &lt;a href="{{ route('todos.index') }}" class="text-muted text-decoration-none"&gt;← Kembali&lt;/a&gt;
+            &lt;span class="text-muted"&gt;/&lt;/span&gt;
+            &lt;h5 class="mb-0"&gt;Tambah Todo Baru&lt;/h5&gt;
+        &lt;/div&gt;
+
+        &lt;form action="{{ route('todos.store') }}" method="POST"&gt;
+            @csrf   {{-- wajib ada di setiap form --}}
+
+            &lt;div class="mb-3"&gt;
+                &lt;label class="form-label fw-medium"&gt;Judul &lt;span class="text-danger"&gt;*&lt;/span&gt;&lt;/label&gt;
+                &lt;input type="text" name="title"
+                    class="form-control @error('title') is-invalid @enderror"
+                    placeholder="Contoh: Belajar Laravel"
+                    value="{{ old('title') }}" autofocus&gt;
+                @error('title')
+                    &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                @enderror
+            &lt;/div&gt;
+
+            &lt;div class="mb-4"&gt;
+                &lt;label class="form-label fw-medium"&gt;
+                    Deskripsi &lt;span class="text-muted small"&gt;(opsional)&lt;/span&gt;
+                &lt;/label&gt;
+                &lt;textarea name="description" rows="3"
+                    class="form-control @error('description') is-invalid @enderror"
+                    placeholder="Tambahkan detail jika perlu..."&gt;{{ old('description') }}&lt;/textarea&gt;
+                @error('description')
+                    &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                @enderror
+            &lt;/div&gt;
+
+            &lt;div class="d-flex gap-2"&gt;
+                &lt;button type="submit" class="btn btn-primary"&gt;Simpan Todo&lt;/button&gt;
+                &lt;a href="{{ route('todos.index') }}" class="btn btn-outline-secondary"&gt;Batal&lt;/a&gt;
+            &lt;/div&gt;
+        &lt;/form&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+
+@endsection</code></pre>
+    </div>
+  </div>
+
+  <!-- LANGKAH 11 -->
+  <div class="doc-section" id="s11">
+    <div class="section-header">
+      <div class="section-icon icon-amber">✏️</div>
+      <div>
+        <span class="step-pill">Langkah 11</span>
+        <div class="section-title">View: Form Edit Todo</div>
+        <div class="section-sub">Form edit dengan nilai dari database + checkbox status selesai</div>
+      </div>
+    </div>
+
+    <div class="filepath"><span class="filepath-icon">📄</span> resources/views/todos/edit.blade.php</div>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">blade</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-html">@extends('layouts.app')
+@section('title', 'Edit Todo')
+@section('content')
+
+&lt;div class="card"&gt;
+    &lt;div class="card-body p-4"&gt;
+        &lt;div class="d-flex align-items-center gap-2 mb-4"&gt;
+            &lt;a href="{{ route('todos.index') }}" class="text-muted text-decoration-none"&gt;← Kembali&lt;/a&gt;
+            &lt;span class="text-muted"&gt;/&lt;/span&gt;
+            &lt;h5 class="mb-0"&gt;Edit Todo&lt;/h5&gt;
+        &lt;/div&gt;
+
+        &lt;form action="{{ route('todos.update', $todo-&gt;id) }}" method="POST"&gt;
+            @csrf
+            @method('PUT')   {{-- form HTML tidak support PUT, pakai ini --}}
+
+            &lt;div class="mb-3"&gt;
+                &lt;label class="form-label fw-medium"&gt;Judul &lt;span class="text-danger"&gt;*&lt;/span&gt;&lt;/label&gt;
+                &lt;input type="text" name="title"
+                    class="form-control @error('title') is-invalid @enderror"
+                    value="{{ old('title', $todo-&gt;title) }}"&gt;
+                {{-- old('title', $todo->title) = pakai input lama jika validasi gagal,
+                     jika tidak ada pakai nilai dari database --}}
+                @error('title')
+                    &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                @enderror
+            &lt;/div&gt;
+
+            &lt;div class="mb-3"&gt;
+                &lt;label class="form-label fw-medium"&gt;
+                    Deskripsi &lt;span class="text-muted small"&gt;(opsional)&lt;/span&gt;
+                &lt;/label&gt;
+                &lt;textarea name="description" rows="3"
+                    class="form-control @error('description') is-invalid @enderror"&gt;{{ old('description', $todo-&gt;description) }}&lt;/textarea&gt;
+                @error('description')
+                    &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                @enderror
+            &lt;/div&gt;
+
+            &lt;div class="mb-4"&gt;
+                &lt;div class="form-check"&gt;
+                    &lt;input type="checkbox" name="is_done" class="form-check-input"
+                        id="is_done" {{ $todo-&gt;is_done ? 'checked' : '' }}&gt;
+                    &lt;label class="form-check-label" for="is_done"&gt;
+                        Tandai sebagai selesai
+                    &lt;/label&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;div class="d-flex gap-2"&gt;
+                &lt;button type="submit" class="btn btn-primary"&gt;Simpan Perubahan&lt;/button&gt;
+                &lt;a href="{{ route('todos.index') }}" class="btn btn-outline-secondary"&gt;Batal&lt;/a&gt;
+            &lt;/div&gt;
+        &lt;/form&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+
+@endsection</code></pre>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- LANGKAH 12 -->
+  <div class="doc-section" id="s12">
+    <div class="section-header">
+      <div class="section-icon icon-green">🧪</div>
+      <div>
+        <span class="step-pill">Langkah 12</span>
+        <div class="section-title">Test Aplikasi</div>
+        <div class="section-sub">Coba semua fitur untuk memastikan semuanya berjalan</div>
+      </div>
+    </div>
+
+    <ul class="checklist">
+      <li><span class="check-icon">1️⃣</span> Buka <code>http://localhost:8000</code> — otomatis redirect ke login</li>
+      <li><span class="check-icon">2️⃣</span> Klik <strong>Register</strong>, daftar akun baru</li>
+      <li><span class="check-icon">3️⃣</span> Setelah login, coba <strong>tambah todo</strong></li>
+      <li><span class="check-icon">4️⃣</span> Coba <strong>edit</strong> dan ubah judulnya</li>
+      <li><span class="check-icon">5️⃣</span> Coba <strong>centang selesai</strong> lewat form edit</li>
+      <li><span class="check-icon">6️⃣</span> Coba <strong>hapus</strong> salah satu todo</li>
+      <li><span class="check-icon">7️⃣</span> Coba submit form dengan judul kosong — validasi harus muncul</li>
+    </ul>
+
+    <div class="result-box">🎉 Semua berjalan lancar = Aplikasi Todo sudah selesai!</div>
+  </div>
+
+  <!-- LANGKAH 13 -->
+  <div class="doc-section" id="s13">
+    <div class="section-header">
+      <div class="section-icon icon-blue">🌱</div>
+      <div>
+        <span class="step-pill">Langkah 13</span>
+        <div class="section-title">Tambah Seeder</div>
+        <div class="section-sub">Isi database dengan data dummy untuk testing</div>
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-bash">php artisan make:seeder TodoSeeder</code></pre>
+    </div>
+
+    <div class="filepath"><span class="filepath-icon">📄</span> database/seeders/TodoSeeder.php</div>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">php</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-php">&lt;?php
+
+namespace Database\Seeders;
+
+use App\Models\Todo;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+
+class TodoSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $user = User::firstOrCreate(
+            ['email' => 'test@example.com'],
+            ['name' => 'User Test', 'password' => bcrypt('password')]
+        );
+
+        $todos = [
+            ['title' => 'Belajar Laravel routing',     'is_done' => true],
+            ['title' => 'Buat migration dan model',    'is_done' => true],
+            ['title' => 'Buat controller CRUD',        'is_done' => false],
+            ['title' => 'Bikin tampilan dengan Blade', 'is_done' => false],
+            ['title' => 'Deploy ke server',            'is_done' => false],
+        ];
+
+        foreach ($todos as $todo) {
+            Todo::create([
+                'user_id' => $user->id,
+                'title'   => $todo['title'],
+                'is_done' => $todo['is_done'],
+            ]);
+        }
+    }
+}</code></pre>
+    </div>
+
+    <p>Daftarkan di <code>database/seeders/DatabaseSeeder.php</code>:</p>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">php</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-php">public function run(): void
+{
+    $this->call([
+        TodoSeeder::class,
+    ]);
+}</code></pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-bash"># Jalankan seeder saja
+php artisan db:seed
+
+# ATAU reset seluruh database + seeder (hati-hati, data hilang!)
+php artisan migrate:fresh --seed</code></pre>
+    </div>
+
+    <div class="callout callout-success">
+      <div class="callout-icon">✅</div>
+      <div class="callout-body">
+        Login dengan <strong>test@example.com</strong> / <strong>password</strong> untuk melihat data dummy.
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- REFERENSI CEPAT -->
+  <div class="doc-section" id="sref">
+    <div class="section-header">
+      <div class="section-icon icon-purple">📖</div>
+      <div>
+        <div class="section-title">Referensi Cepat</div>
+        <div class="section-sub">Cheat sheet yang sering dipakai sehari-hari</div>
+      </div>
+    </div>
+
+    <h3>Artisan Commands</h3>
+    <table class="ref-table">
+      <thead><tr><th>Command</th><th>Fungsi</th></tr></thead>
+      <tbody>
+        <tr><td><code>php artisan serve</code></td><td class="ref-comment">Jalankan server lokal di port 8000</td></tr>
+        <tr><td><code>php artisan make:model Nama -m</code></td><td class="ref-comment">Buat model + migration sekaligus</td></tr>
+        <tr><td><code>php artisan make:controller Nama --resource</code></td><td class="ref-comment">Buat resource controller (7 method)</td></tr>
+        <tr><td><code>php artisan migrate</code></td><td class="ref-comment">Jalankan migration baru</td></tr>
+        <tr><td><code>php artisan migrate:fresh --seed</code></td><td class="ref-comment">Reset DB + isi data dummy</td></tr>
+        <tr><td><code>php artisan route:list</code></td><td class="ref-comment">Lihat semua route yang terdaftar</td></tr>
+        <tr><td><code>php artisan make:seeder Nama</code></td><td class="ref-comment">Buat file seeder</td></tr>
+        <tr><td><code>php artisan db:seed</code></td><td class="ref-comment">Jalankan semua seeder</td></tr>
+        <tr><td><code>php artisan cache:clear</code></td><td class="ref-comment">Bersihkan cache aplikasi</td></tr>
+        <tr><td><code>php artisan config:clear</code></td><td class="ref-comment">Bersihkan cache konfigurasi</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Sintaks Blade</h3>
+    <table class="ref-table">
+      <thead><tr><th>Sintaks</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td><code>{{ $var }}</code></td><td class="ref-comment">Output variabel (aman dari XSS)</td></tr>
+        <tr><td><code>{!! $html !!}</code></td><td class="ref-comment">Output HTML mentah (tanpa escape)</td></tr>
+        <tr><td><code>@if ... @elseif ... @else ... @endif</code></td><td class="ref-comment">Kondisi</td></tr>
+        <tr><td><code>@foreach ... @endforeach</code></td><td class="ref-comment">Loop</td></tr>
+        <tr><td><code>@forelse ... @empty ... @endforelse</code></td><td class="ref-comment">Loop dengan fallback kosong</td></tr>
+        <tr><td><code>@extends / @section / @yield</code></td><td class="ref-comment">Layout inheritance</td></tr>
+        <tr><td><code>@csrf</code></td><td class="ref-comment">Token keamanan — wajib di setiap form!</td></tr>
+        <tr><td><code>@method('PUT')</code></td><td class="ref-comment">Override method form (untuk PUT/DELETE)</td></tr>
+        <tr><td><code>@error('field') {{ $message }} @enderror</code></td><td class="ref-comment">Tampilkan error validasi</td></tr>
+        <tr><td><code>{{ old('field') }}</code></td><td class="ref-comment">Isi ulang form setelah error</td></tr>
+        <tr><td><code>@auth ... @endauth</code></td><td class="ref-comment">Tampilkan hanya jika sudah login</td></tr>
+        <tr><td><code>@guest ... @endguest</code></td><td class="ref-comment">Tampilkan hanya jika belum login</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Eloquent Query</h3>
+    <table class="ref-table">
+      <thead><tr><th>Query</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td><code>Model::all()</code></td><td class="ref-comment">Ambil semua data</td></tr>
+        <tr><td><code>Model::find($id)</code></td><td class="ref-comment">Cari by id, null jika tidak ada</td></tr>
+        <tr><td><code>Model::findOrFail($id)</code></td><td class="ref-comment">Cari by id, auto 404 jika tidak ada</td></tr>
+        <tr><td><code>Model::where('kolom', 'nilai')->get()</code></td><td class="ref-comment">Filter data</td></tr>
+        <tr><td><code>Model::orderBy('created_at', 'desc')->get()</code></td><td class="ref-comment">Urutkan data</td></tr>
+        <tr><td><code>Model::create([...])</code></td><td class="ref-comment">Buat data baru</td></tr>
+        <tr><td><code>$model->update([...])</code></td><td class="ref-comment">Update data</td></tr>
+        <tr><td><code>$model->delete()</code></td><td class="ref-comment">Hapus data</td></tr>
+        <tr><td><code>Model::count()</code></td><td class="ref-comment">Hitung jumlah data</td></tr>
+        <tr><td><code>Model::paginate(10)</code></td><td class="ref-comment">Pagination 10 per halaman</td></tr>
+        <tr><td><code>Todo::with('user')->get()</code></td><td class="ref-comment">Eager loading (hindari N+1)</td></tr>
+        <tr><td><code>auth()->user()->todos</code></td><td class="ref-comment">Todos milik user yang sedang login</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+</div>
+
+<script>
+// Init syntax highlighting
+document.addEventListener('DOMContentLoaded', () => {
+  hljs.highlightAll();
+});
+
+// Copy button
+function copyCode(btn) {
+  const code = btn.closest('.code-wrap').querySelector('code');
+  navigator.clipboard.writeText(code.innerText).then(() => {
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+// Scroll to section
+function scrollTo(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Active sidebar + progress
+const sections = ['s0','s0b','s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11','s12','s13','sref'];
+const links = document.querySelectorAll('.sidebar-link');
+
+function updateActive() {
+  let active = 0;
+  sections.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= 80) active = i;
+  });
+  links.forEach((l, i) => {
+    l.classList.toggle('active', i === active);
+  });
+  const pct = Math.round((active / (sections.length - 1)) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+}
+
+window.addEventListener('scroll', updateActive, { passive: true });
+updateActive();
+</script>
+</body>
+</html>
